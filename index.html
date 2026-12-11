@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro de Usuários - API Node.js + MySQL</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; color: #222; }
+    h1 { font-size: 1.5rem; }
+    form { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; min-width: 160px; }
+    button { padding: 10px 16px; border: none; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; font-weight: 600; }
+    button:hover { background: #1d4ed8; }
+    .btn-excluir { background: #dc2626; padding: 6px 10px; font-size: 0.85rem; }
+    .btn-excluir:hover { background: #b91c1c; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 8px; }
+    .erro { color: #dc2626; margin-bottom: 12px; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <h1>Gerenciar Usuários</h1>
+
+  <form id="form-usuario">
+    <input type="text" id="nome" placeholder="Nome" required />
+    <input type="email" id="email" placeholder="E-mail" required />
+    <button type="submit">Cadastrar</button>
+  </form>
+
+  <div id="mensagem-erro" class="erro"></div>
+  <ul id="lista-usuarios"></ul>
+
+  <script>
+    const API_URL = 'http://localhost:3000/usuarios';
+    const form = document.getElementById('form-usuario');
+    const lista = document.getElementById('lista-usuarios');
+    const msgErro = document.getElementById('mensagem-erro');
+
+    // 1. Buscar e exibir usuários (GET)
+    async function carregarUsuarios() {
+      const resposta = await fetch(API_URL);
+      const usuarios = await resposta.json();
+
+      lista.innerHTML = '';
+      usuarios.forEach(usuario => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <span><strong>#${usuario.id}</strong> ${usuario.nome} (${usuario.email})</span>
+          <button class="btn-excluir" onclick="deletarUsuario(${usuario.id})">Excluir</button>
+        `;
+        lista.appendChild(li);
+      });
+    }
+
+    // 2. Cadastrar novo usuário (POST)
+    form.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      msgErro.textContent = '';
+
+      const nome = document.getElementById('nome').value;
+      const email = document.getElementById('email').value;
+
+      const resposta = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, email })
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        msgErro.textContent = dados.erro || 'Erro ao cadastrar.';
+        return;
+      }
+
+      form.reset();
+      carregarUsuarios();
+    });
+
+    // 3. Excluir usuário (DELETE)
+    async function deletarUsuario(id) {
+      await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+      carregarUsuarios();
+    }
+
+    // Carrega a lista assim que a página abre
+    carregarUsuarios();
+  </script>
+</body>
+</html>
