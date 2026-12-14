@@ -5,17 +5,77 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cadastro de Usuários - API Node.js + MySQL</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; color: #222; }
-    h1 { font-size: 1.5rem; }
-    form { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-    input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 6px; min-width: 160px; }
-    button { padding: 10px 16px; border: none; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; font-weight: 600; }
-    button:hover { background: #1d4ed8; }
-    .btn-excluir { background: #dc2626; padding: 6px 10px; font-size: 0.85rem; }
-    .btn-excluir:hover { background: #b91c1c; }
-    ul { list-style: none; padding: 0; }
-    li { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 8px; }
-    .erro { color: #dc2626; margin-bottom: 12px; font-weight: 500; }
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 16px;
+      color: #222;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+    }
+
+    form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      min-width: 160px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-excluir {
+      background: #dc2626;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-excluir:hover {
+      background: #b91c1c;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .erro {
+      color: #dc2626;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
   </style>
 </head>
 <body>
