@@ -46,6 +46,21 @@
       background: #1d4ed8;
     }
 
+    .acoes {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-editar {
+      background: #d97706;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .btn-editar:hover {
+      background: #b45309;
+    }
+
     .btn-excluir {
       background: #dc2626;
       padding: 6px 10px;
@@ -54,6 +69,14 @@
 
     .btn-excluir:hover {
       background: #b91c1c;
+    }
+
+    .btn-cancelar {
+      background: #6b7280;
+    }
+
+    .btn-cancelar:hover {
+      background: #4b5563;
     }
 
     ul {
@@ -84,7 +107,8 @@
   <form id="form-usuario">
     <input type="text" id="nome" placeholder="Nome" required />
     <input type="email" id="email" placeholder="E-mail" required />
-    <button type="submit">Cadastrar</button>
+    <button type="submit" id="btn-salvar">Cadastrar</button>
+    <button type="button" id="btn-cancelar" class="btn-cancelar" style="display: none;">Cancelar</button>
   </form>
 
   <div id="mensagem-erro" class="erro"></div>
@@ -95,6 +119,11 @@
     const form = document.getElementById('form-usuario');
     const lista = document.getElementById('lista-usuarios');
     const msgErro = document.getElementById('mensagem-erro');
+    const btnSalvar = document.getElementById('btn-salvar');
+    const btnCancelar = document.getElementById('btn-cancelar');
+
+    // Guarda o ID do usuário que está sendo editado (null = modo cadastro)
+    let idEmEdicao = null;
 
     // 1. Buscar e exibir usuários (GET)
     async function carregarUsuarios() {
@@ -106,13 +135,37 @@
         const li = document.createElement('li');
         li.innerHTML = `
           <span><strong>#${usuario.id}</strong> ${usuario.nome} (${usuario.email})</span>
-          <button class="btn-excluir" onclick="deletarUsuario(${usuario.id})">Excluir</button>
+          <div class="acoes">
+            <button class="btn-editar" onclick="prepararEdicao(${usuario.id}, '${usuario.nome}', '${usuario.email}')">Editar</button>
+            <button class="btn-excluir" onclick="deletarUsuario(${usuario.id})">Excluir</button>
+          </div>
         `;
         lista.appendChild(li);
       });
     }
 
-    // 2. Cadastrar novo usuário (POST)
+    // Preenche o formulário e ativa o modo de edição
+    function prepararEdicao(id, nome, email) {
+      idEmEdicao = id;
+      document.getElementById('nome').value = nome;
+      document.getElementById('email').value = email;
+      btnSalvar.textContent = 'Salvar Alterações';
+      btnCancelar.style.display = 'inline-block';
+      msgErro.textContent = '';
+    }
+
+    // Sai do modo de edição e volta o formulário ao normal
+    function cancelarEdicao() {
+      idEmEdicao = null;
+      form.reset();
+      btnSalvar.textContent = 'Cadastrar';
+      btnCancelar.style.display = 'none';
+      msgErro.textContent = '';
+    }
+
+    btnCancelar.addEventListener('click', cancelarEdicao);
+
+    // 2. Cadastrar (POST) ou Atualizar (PUT) usuário
     form.addEventListener('submit', async (evento) => {
       evento.preventDefault();
       msgErro.textContent = '';
@@ -120,8 +173,12 @@
       const nome = document.getElementById('nome').value;
       const email = document.getElementById('email').value;
 
-      const resposta = await fetch(API_URL, {
-        method: 'POST',
+      // Decide a URL e o método HTTP com base no estado atual
+      const url = idEmEdicao ? `${API_URL}/${idEmEdicao}` : API_URL;
+      const method = idEmEdicao ? 'PUT' : 'POST';
+
+      const resposta = await fetch(url, {
+        method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nome, email })
       });
@@ -129,16 +186,20 @@
       const dados = await resposta.json();
 
       if (!resposta.ok) {
-        msgErro.textContent = dados.erro || 'Erro ao cadastrar.';
+        msgErro.textContent = dados.erro || 'Erro ao salvar.';
         return;
       }
 
-      form.reset();
+      cancelarEdicao();
       carregarUsuarios();
     });
 
     // 3. Excluir usuário (DELETE)
     async function deletarUsuario(id) {
+      // Se excluir o mesmo usuário que estava sendo editado, limpa o formulário
+      if (id === idEmEdicao) {
+        cancelarEdicao();
+      }
       await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
       carregarUsuarios();
     }
