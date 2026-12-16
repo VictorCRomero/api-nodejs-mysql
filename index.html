@@ -130,23 +130,46 @@
 
     // 1. Buscar e exibir usuários (GET)
     async function carregarUsuarios() {
-      const resposta = await fetch(API_URL);
-      const usuarios = await resposta.json();
+    const resposta = await fetch(API_URL);
+    const usuarios = await resposta.json();
 
-      lista.innerHTML = '';
-      usuarios.forEach(usuario => {
-        const li = document.createElement('li');
-        li.innerHTML = `
-          <span><strong>#${usuario.id}</strong> ${usuario.nome} (${usuario.email})</span>
-          <div class="acoes">
-            <button class="btn-editar" onclick="prepararEdicao(${usuario.id}, '${usuario.nome}', '${usuario.email}')">Editar</button>
-            <button class="btn-excluir" onclick="deletarUsuario(${usuario.id})">Excluir</button>
-          </div>
-        `;
-        lista.appendChild(li);
+    lista.innerHTML = '';
+    usuarios.forEach(usuario => {
+      const li = document.createElement('li');
+
+      // Monta o texto do usuário usando .textContent (imune a tags HTML)
+      const span = document.createElement('span');
+      const strong = document.createElement('strong');
+      strong.textContent = `#${usuario.id} `;
+      
+      span.appendChild(strong);
+      span.append(`${usuario.nome} (${usuario.email})`);
+
+      // Cria a div dos botões
+      const divAcoes = document.createElement('div');
+      divAcoes.className = 'acoes';
+
+      // Botão Editar ligado direto à memória (imune a aspas simples)
+      const btnEditar = document.createElement('button');
+      btnEditar.className = 'btn-editar';
+      btnEditar.textContent = 'Editar';
+      btnEditar.addEventListener('click', () => {
+        prepararEdicao(usuario.id, usuario.nome, usuario.email);
       });
-    }
 
+    // Botão Excluir
+    const btnExcluir = document.createElement('button');
+    btnExcluir.className = 'btn-excluir';
+    btnExcluir.textContent = 'Excluir';
+    btnExcluir.addEventListener('click', () => {
+      deletarUsuario(usuario.id);
+    });
+
+    divAcoes.append(btnEditar, btnExcluir);
+    li.append(span, divAcoes);
+    lista.appendChild(li);
+  });
+}
     // Preenche o formulário e ativa o modo de edição
     function prepararEdicao(id, nome, email) {
       idEmEdicao = id;
